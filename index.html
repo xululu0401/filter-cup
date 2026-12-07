@@ -22,7 +22,7 @@
 </main><script src="core.js"></script><script>
 const $=id=>document.getElementById(id);const defaults={dose:20,bev:300,tds:1.35,low:18,high:22};
 function vals(){return{dose:Number($('dose').value),beverage:Number($('bev').value),tds:Number($('tds').value),low:Number($('low').value),high:Number($('high').value)}}
-function fmt(n,d=2){return Math.abs(n)>=1000000?n.toExponential(2):n.toFixed(d)}
+function fmt(n,d=2){return Math.abs(n)>=1000000||(n!==0&&Math.abs(n)<Math.pow(10,-d))?n.toExponential(2):n.toFixed(d)}
 function clearResult(){['extraction','status','solubles','target','targetTds','targetBev','delta'].forEach(id=>$(id).textContent='—');$('dial').style.setProperty('--p',0);$('useTds').disabled=true;$('useBev').disabled=true}
 function render(){try{const r=CoffeeCore.analyze(vals());$('extraction').textContent=fmt(r.extraction)+'%';$('status').textContent=r.status;$('solubles').textContent=fmt(r.solubles);$('target').textContent=fmt(r.target);$('targetTds').textContent=fmt(r.targetTds);$('targetBev').textContent=fmt(r.targetBeverage,1)+' g';$('delta').textContent=(r.delta>=0?'+':'')+fmt(r.delta)+' 个百分点（相对目标中点）';$('dial').style.setProperty('--p',Math.min(100,Math.max(0,r.extraction/30*100)));$('msg').innerHTML='';$('useTds').disabled=!(r.targetTds>=0.001&&r.targetTds<30);$('useBev').disabled=!(r.targetBeverage>=0.001&&r.targetBeverage<=10000);return r}catch(e){clearResult();$('msg').innerHTML='<div class="error">'+e.message+'</div>';return null}}
 function set(v){$('dose').value=v.dose;$('bev').value=v.beverage??v.bev;$('tds').value=v.tds;$('low').value=v.low;$('high').value=v.high;render()}
